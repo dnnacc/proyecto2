@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>- Despliegue Continuo</title>
+<style>
+  body{font-family: Arial, sans-serif; margin:0; background:#f4f6fb; color:#222}
+  header{background:#f48120; color:white; padding:30px 20px; text-align:center}
+  header h1{margin:0; font-size:28px}
+  .card{background:white; max-width:800px; margin:20px auto; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.1)}
+  h2{color:#f48120}
+  button{background:#f48120; color:white; border:none; padding:12px 20px; border-radius:8px; font-size:16px; cursor:pointer}
+  input{width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #ccc; box-sizing:border-box}
+  #demo{background:#111; color:#00ff88; padding:15px; border-radius:8px; font-family:monospace; min-height:90px; margin-top:15px}
+  table{width:100%; border-collapse:collapse; margin-top:10px}
+  th,td{border:1px solid #ddd; padding:8px; text-align:left; font-size:14px}
+  th{background:#f48120; color:white}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Equipo 2 — Despliegue Continuo en Cloudflare Pages desde GitHub</h1>
+  <p>HTML + CSS + JavaScript + Base de Datos</p>
+</header>
+
+<div class="card">
+  <h2>¿Qué es el Despliegue Continuo?</h2>
+  <p>Es publicar una página automáticamente cada vez que subimos un cambio a GitHub, sin hacerlo a mano. Cloudflare lo detecta, lo construye y lo publica solo en menos de un minuto.</p>
+</div>
+
+<div class="card">
+  <h2>Requisitos previos</h2>
+  <ul>
+    <li>Cuenta gratuita en GitHub</li>
+    <li>Cuenta gratuita en Cloudflare</li>
+    <li>Archivo principal index.html en la raíz del proyecto</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Pasos clave</h2>
+  <ol>
+    <li>Sube el código a un repositorio público en GitHub.</li>
+    <li>En Cloudflare ve a Workers & Pages → Create → Pages → Connect to Git.</li>
+    <li>Autoriza GitHub, selecciona el repositorio y deja el Build command en blanco.</li>
+    <li>Haz clic en Save and Deploy para obtener tu dominio .pages.dev con HTTPS.</li>
+  </ol>
+  <p><b>Entregable:</b> URL funcional en vivo.</p>
+</div>
+
+<div class="card">
+  <h2>Demo en vivo: Simular un Push</h2>
+  <p>Escribe tu nombre y el cambio que hiciste para guardarlo en la base de datos:</p>
+  <input id="nombre" placeholder="Tu nombre, ej: Gera">
+  <input id="cambio" placeholder="¿Qué cambiaste? ej: Cambié el color del header">
+  <button onclick="simularPush()">Simular un Push</button>
+  <div id="demo">Esperando push...</div>
+</div>
+
+<div class="card">
+  <h2>Base de Datos - Historial de Despliegues</h2>
+  <p>Aquí se guardan todos los pushes, como si fuera tu tabla en la base de datos:</p>
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Cambio</th><th>Fecha</th><th>Estado</th></tr>
+    </thead>
+    <tbody id="tablaBD"></tbody>
+  </table>
+  <br>
+  <button onclick="borrarBD()" style="background:#333">Borrar base de datos</button>
+</div>
+
+<script>
+// ===== BASE DE DATOS =====
+// Usamos localStorage como base de datos
+function obtenerBD(){
+  return JSON.parse(localStorage.getItem("despliegues") || "[]");
+}
+function guardarBD(datos){
+  let base = obtenerBD();
+  base.push(datos);
+  localStorage.setItem("despliegues", JSON.stringify(base));
+}
+function mostrarBD(){
+  let base = obtenerBD();
+  let tabla = document.getElementById("tablaBD");
+  tabla.innerHTML = "";
+  base.forEach(function(r){
+    tabla.innerHTML += `<tr><td>${r.nombre}</td><td>${r.cambio}</td><td>${r.fecha}</td><td>✅ Desplegado</td></tr>`;
+  });
+  if(base.length === 0){
+    tabla.innerHTML = "<tr><td colspan='4'>Sin registros todavía</td></tr>";
+  }
+}
+function borrarBD(){
+  localStorage.removeItem("despliegues");
+  mostrarBD();
+}
+
+// ===== SIMULACIÓN =====
+function simularPush(){
+  const nombre = document.getElementById("nombre").value || "Sin nombre";
+  const cambio = document.getElementById("cambio").value || "Sin descripción";
+  const demo = document.getElementById("demo");
+  
+  demo.innerHTML = "Haciendo push a GitHub...";
+  setTimeout(()=>{ demo.innerHTML += "<br> Push detectado por Cloudflare"; }, 1000);
+  setTimeout(()=>{ demo.innerHTML += "<br> Construyendo proyecto..."; }, 2000);
+  setTimeout(()=>{ demo.innerHTML += "<br> Publicando..."; }, 3000);
+  setTimeout(()=>{
+    demo.innerHTML += "<br> ¡Desplegado! Tu página ya está en vivo en .pages.dev con HTTPS";
+    
+    // GUARDAR EN BASE DE DATOS
+    let nuevoRegistro = {
+      nombre: nombre,
+      cambio: cambio,
+      fecha: new Date().toLocaleString()
+    };
+    guardarBD(nuevoRegistro);
+    mostrarBD();
+  }, 4000);
+}
+
+// Mostrar datos al cargar
+mostrarBD();
+</script>
+
+</body>
+</html>
